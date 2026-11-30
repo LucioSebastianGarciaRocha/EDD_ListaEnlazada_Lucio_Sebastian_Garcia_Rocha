@@ -11,7 +11,7 @@ namespace ListasEnlazadas.Logica
         public Nodo? Siguiente; 
 
         //Constructor
-        public Nodo(int dato)
+        public Nodo(int dato) 
         {
             Dato = dato;
             Siguiente = null;

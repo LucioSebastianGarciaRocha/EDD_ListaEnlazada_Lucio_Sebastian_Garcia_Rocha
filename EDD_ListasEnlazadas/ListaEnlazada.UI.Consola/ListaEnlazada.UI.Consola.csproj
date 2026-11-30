@@ -7,4 +7,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\ListaEnlazada.Logica\ListaEnlazada.Logica.csproj" />
+  </ItemGroup>
+
 </Project>

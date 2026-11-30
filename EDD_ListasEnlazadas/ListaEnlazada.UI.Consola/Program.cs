@@ -1,9 +1,13 @@
 ﻿using System.Runtime.CompilerServices;
+using ListaEnlazada.Logica;
 
 internal class Program
 {
+    private static readonly MiListaEnlazada _lista = new MiListaEnlazada();
+    private const int LIMITEMOSTRAR = 1000;
     private static void Main(string[] args)
     {
+
         int opcion;
 
         do
@@ -16,6 +20,12 @@ internal class Program
             Console.WriteLine();
             switch (opcion)
             {
+                case 1: Agregar(); break;
+                case 2: Insertar(); break;
+                case 3: Eliminar(); break;
+                case 4: Cambiar(); break;  
+                case 5: MostrarLista("Lista", _lista); break;
+                case 6: LlenarAleatoriamente(); break;
                 case 15:
                     Console.WriteLine("Hasta luego. ");
                     break;
@@ -35,9 +45,149 @@ internal class Program
         Console.Clear();
         Console.WriteLine("---Lista Enlazada---");
         Console.WriteLine("Menu de opciones");
+        Console.WriteLine("1. Agregar");
+        Console.WriteLine("2. Insertar");
+        Console.WriteLine("3. Eliminar");
+        Console.WriteLine("4. Cambiar");
+        Console.WriteLine("5. Mostrar Lista");
+        Console.WriteLine("6. Llenar aleatoriamente");
         Console.WriteLine("15. Salir\n");
+        Console.WriteLine($"[Elementos en la lista: {_lista.Cantidad}]\n");
+
     }
 
+    //--gestion de datos--
+    private static void Agregar()
+    {
+        if (LeerEntero("Escribe un numero entero: ", out int numero))
+        {
+            _lista.Agregar(numero);
+            Console.WriteLine($"Se agrego {numero} al final de la lista");
+        }
+    }
+
+    private static void Insertar()
+    {
+        if (!LeerEntero("Numero a insertar ", out int numero)) return;
+        if (!LeerEntero($"Posicion (0 a {_lista.Cantidad}): ", out int posicion)) return;
+
+        try
+        {
+            _lista.Insertar(numero, posicion);
+            Console.WriteLine($"Se inserto {numero} en la posicion {posicion}.");
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+    }
+
+    private static void Eliminar()
+    {
+        if (_lista.EstaVacia)
+        {
+            Console.WriteLine("La lista esta vacia ");
+            return;
+        }
+        Console.WriteLine("1. Eliminar por posicion");
+        Console.WriteLine("2. Eliminar por valor");
+        if (!LeerEntero("Elige una opcion: ", out int tipo)) return;
+        if (tipo == 1)
+        {
+            if (!LeerEntero($"Posicion (0 a {_lista.Cantidad - 1}):", out int posicion)) return;    
+            try
+            {
+                _lista.Eliminar(posicion);
+                Console.WriteLine($"Se elimino el elemento de la posicion {posicion}");
+            }
+            catch (ArgumentException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+        }
+        else if (tipo == 2)
+        {
+            if (!LeerEntero("Valor a eliminar: ", out int valor)) return;
+            if (_lista.EliminarPorValor(valor))
+            {
+                Console.WriteLine($"Se elimino la primera aparicicon de {valor}");
+            }
+            else
+            {
+                Console.WriteLine($"El valor {valor} no se encuentra en la lista");
+            }
+        }
+        else
+        {
+            Console.WriteLine("Opcion invalida");
+        }
+    }
+    private static void Cambiar()
+    {
+        if (_lista.EstaVacia)
+        {
+            Console.WriteLine("La lista esta vacia");
+            return;
+        }
+        if (!LeerEntero($"Posicion (0a {_lista.Cantidad - 1}): ", out int posicion)) return;
+        if (!LeerEntero("Nuevo valor: ", out int valor)) return;
+
+        try
+        {
+            _lista.Cambiar(posicion, valor);
+            Console.WriteLine($"La posicion {posicion} ahora vale {valor}");
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+
+    }
+        private static void LlenarAleatoriamente()
+    {
+        if (!LeerEntero("Cuantos numeros agregar: ", out int cantidad)) return;
+        if (!LeerEntero("Valor minimo: ", out int minimo)) return;
+        if (!LeerEntero("Valor maximo: ", out int maximo)) return;
+
+        if (cantidad <= 0 || minimo > maximo || maximo == int.MaxValue)
+        {
+            Console.WriteLine("Datos no validos (cantidad > 0, minimo <= maximo");
+            return;
+        }
+
+        long tiempo = Cronometro.Medir(() => _lista.Llenar(cantidad, minimo, maximo));
+        Console.WriteLine($"Se agregaron {cantidad} numeros aleatorios entre {minimo}y {maximo}. Total: {_lista.Cantidad}");
+        MostrarTiempo(tiempo);
+    }
+
+    //Auxiliares
+    private static bool HayElementos()
+    {
+        if (_lista.EstaVacia)
+        {
+            Console.WriteLine("La lista esta vacia, agregar o llena la lista");
+            return false;
+        }
+        return true;
+    }
+    private static void MostrarTiempo(long nanosegundos)
+    {
+        Console.WriteLine($"Tiempo: {Cronometro.Formatear(nanosegundos)}");
+    }
+
+    private static void MostrarLista(string titulo, MiListaEnlazada lista)
+    {
+        if (lista.Cantidad > LIMITEMOSTRAR)
+        {
+            Console.WriteLine($"{titulo} tiene {lista.Cantidad} elementos. Mostrar todos? (s/n): ");
+            string? respuesta = Console.ReadLine();
+            if (respuesta == null || respuesta.Trim().ToLower().StartsWith("s"))
+            {
+                return;
+            }
+        }
+        Console.WriteLine($"\n{titulo}:\n{lista}");
+    }
     private static bool LeerEntero(string mensaje, out int valor)
     {
         Console.Write(mensaje);

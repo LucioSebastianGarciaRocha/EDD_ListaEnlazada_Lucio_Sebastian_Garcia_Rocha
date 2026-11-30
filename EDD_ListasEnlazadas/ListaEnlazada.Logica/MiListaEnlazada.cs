@@ -1,0 +1,187 @@
+﻿using ListasEnlazadas.Logica;
+using System;
+using System.Collections.Generic;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+
+namespace ListaEnlazada.Logica
+{
+    public class MiListaEnlazada
+    {
+        //campos 
+        private Nodo? _inicio;
+        private Nodo? _fin;
+        private int _cantidad;
+
+
+        //Constructor
+        public MiListaEnlazada()
+        {
+            _inicio = null;
+            _fin = null;
+            _cantidad = 0;
+        }
+
+        //Propiedades
+        public bool EstaVacia => _cantidad == 0;
+        public int Cantidad => _cantidad;
+
+        //---Gestion de datos---
+
+        //Metodo Agregar: inserta al final de la lista
+        public void Agregar(int numero)
+        {
+            Nodo nuevo = new Nodo(numero);
+            if (_inicio == null)
+            {
+                _inicio = nuevo;
+            }
+            else
+            {
+                _fin!.Siguiente = nuevo;
+            }
+            _fin = nuevo;
+            _cantidad++;
+        }
+        //Metodo Insertar: posicion especifica (0 = inicio)
+        public void Insertar(int numero, int posicion)
+        {
+            if (posicion < 0 || posicion > _cantidad)
+            {
+                throw new ArgumentException($"La posicion debe estar entre 0 y {_cantidad}");
+            }
+            if (posicion == _cantidad)
+            {
+                Agregar(numero);
+                return;
+            }
+            Nodo nuevo = new Nodo(numero);
+            if (posicion == 0)
+            {
+                nuevo.Siguiente = _inicio;
+                _inicio = nuevo;
+            }
+            else
+            {
+                Nodo anterior = ObtenerNodo(posicion - 1);
+                nuevo.Siguiente = anterior.Siguiente;
+                anterior.Siguiente = nuevo;
+            }
+            _cantidad++;
+        }
+
+            //Metodo Eliminar
+            public void Eliminar(int posicion)
+        {
+            if (EstaVacia)
+            {
+                throw new InvalidOperationException("La lista esta vacia");
+            }
+            if (posicion < 0 || posicion >= _cantidad)
+            {
+                throw new ArgumentException($"La posicion debe estar entre 0 y {_cantidad -1}");
+            }
+
+            if (posicion == 0)
+            {
+                _inicio = _inicio!.Siguiente;
+                if (_inicio == null)
+                {
+                    _fin = null;
+                }
+            }
+            else
+            {
+                Nodo anterior = ObtenerNodo(posicion - 1);
+                anterior.Siguiente = anterior.Siguiente!.Siguiente;
+                if (anterior.Siguiente == null)
+                {
+                    _fin = anterior;
+                }
+            }
+            _cantidad--;
+
+        }
+        //Metodo eliminar por valor(elimina la primera aparicion)
+        public bool EliminarPorValor(int valor)
+        {
+            Nodo? anterior = null;
+            Nodo? actual = _inicio;
+
+            while (actual != null && actual.Dato != valor)
+            {
+                anterior = actual;
+                actual = actual.Siguiente;
+            }
+
+            if (actual == null)
+            {
+                return false;
+            }
+            if (anterior == null)
+            {
+                _inicio = actual.Siguiente;
+            }
+            else
+            {
+                anterior.Siguiente = actual.Siguiente;
+            }
+
+            if (actual == _fin)
+            {
+                _fin = anterior;
+            }
+            _cantidad--;
+            return true;
+        }
+        //Metodo cambiar: modifica el valor de una posicion
+        public void Cambiar(int posicion, int nuevoValor)
+        {
+            if (posicion < 0 || posicion >= _cantidad)
+            {
+                throw new ArgumentException($"La posicion debe estar entre 0 y {_cantidad - 1}");
+            }
+            ObtenerNodo(posicion).Dato = nuevoValor;
+        }
+        //Metodo Llenar: agregar cantidad de numeros aletorios entre minimo y maximo 
+        public void Llenar(int cantidad, int minimo, int maximo)
+        {
+            Random aleatorio = new Random();
+            for (int i = 0; i < cantidad; i++)
+            {
+                Agregar(aleatorio.Next(minimo, maximo + 1));
+            }
+        }
+
+        //Metodo ToString: 10, 20, 30
+        public override string ToString()
+        {
+            if (EstaVacia)
+            {
+                return "La lista esta vacia";
+            }
+            StringBuilder cadena = new StringBuilder();
+            for (Nodo? actual = _inicio; actual != null; actual = actual.Siguiente)
+            {
+                cadena.Append(actual.Dato);
+                if (actual.Siguiente != null)
+                {
+                    cadena.Append(" -> ");
+                }
+            }
+            return cadena.ToString();
+        }
+        
+        //obtener Nodo(Metodo auxiliar)
+        private Nodo ObtenerNodo(int posicion)
+        {
+            Nodo actual = _inicio!;
+            for (int i = 0; i < posicion; i++)
+            {
+                actual = actual.Siguiente!;
+            }
+            return actual;
+        }
+       }
+    }
+
