@@ -70,8 +70,8 @@ namespace ListaEnlazada.Logica
             _cantidad++;
         }
 
-            //Metodo Eliminar
-            public void Eliminar(int posicion)
+        //Metodo Eliminar
+        public void Eliminar(int posicion)
         {
             if (EstaVacia)
             {
@@ -79,7 +79,7 @@ namespace ListaEnlazada.Logica
             }
             if (posicion < 0 || posicion >= _cantidad)
             {
-                throw new ArgumentException($"La posicion debe estar entre 0 y {_cantidad -1}");
+                throw new ArgumentException($"La posicion debe estar entre 0 y {_cantidad - 1}");
             }
 
             if (posicion == 0)
@@ -171,7 +171,7 @@ namespace ListaEnlazada.Logica
             }
             return cadena.ToString();
         }
-        
+
         //obtener Nodo(Metodo auxiliar)
         private Nodo ObtenerNodo(int posicion)
         {
@@ -182,6 +182,61 @@ namespace ListaEnlazada.Logica
             }
             return actual;
         }
-       }
+        //----analisis numerico---
+
+        //Metodo Par
+        public static bool EsPar(int numero)
+        {
+            return numero % 2 == 0;
+        }
+        //Metodo EsPrimo 
+        public static bool EsPrimo(int numero)
+        {
+            if (numero < 2)
+            {
+                return false;
+            }
+            if (numero == 2)
+            {
+                return true;
+            }
+
+            for (int i = 3; (long)i * i <= numero; i += 2)
+            {
+                if (numero % i == 0)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        //Obtener pares
+        public MiListaEnlazada ObtenerPares()
+        {
+            MiListaEnlazada pares = new MiListaEnlazada();
+            for (Nodo? actual = _inicio; actual != null; actual = actual.Siguiente)
+            {
+                if (EsPar(actual.Dato))
+                {
+                    pares.Agregar(actual.Dato);
+                }
+            }
+            return pares;
+        }
+
+        //Obtener primos
+        public MiListaEnlazada ObtenerPrimos()
+        {
+            MiListaEnlazada primos = new MiListaEnlazada();
+            for (Nodo? actual = _inicio; actual != null; actual = actual.Siguiente)
+            {
+                if (EsPrimo(actual.Dato))
+                {
+                    primos.Agregar(actual.Dato);
+                }
+            }
+            return primos;
+        }
     }
+}
 

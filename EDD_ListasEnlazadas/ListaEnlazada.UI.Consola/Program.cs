@@ -3,6 +3,7 @@ using ListaEnlazada.Logica;
 
 internal class Program
 {
+    // Para listas grandes (500,000+ registros) se pide confirmación antes de imprimirlas
     private static readonly MiListaEnlazada _lista = new MiListaEnlazada();
     private const int LIMITEMOSTRAR = 1000;
     private static void Main(string[] args)
@@ -26,6 +27,8 @@ internal class Program
                 case 4: Cambiar(); break;  
                 case 5: MostrarLista("Lista", _lista); break;
                 case 6: LlenarAleatoriamente(); break;
+                case 7: ObtenerPares(); break;
+                case 8: ObtenerPrimos(); break;
                 case 15:
                     Console.WriteLine("Hasta luego. ");
                     break;
@@ -51,6 +54,8 @@ internal class Program
         Console.WriteLine("4. Cambiar");
         Console.WriteLine("5. Mostrar Lista");
         Console.WriteLine("6. Llenar aleatoriamente");
+        Console.WriteLine("7. Obtener Pares");
+        Console.WriteLine("8. Obtener Primos");
         Console.WriteLine("15. Salir\n");
         Console.WriteLine($"[Elementos en la lista: {_lista.Cantidad}]\n");
 
@@ -158,6 +163,30 @@ internal class Program
         long tiempo = Cronometro.Medir(() => _lista.Llenar(cantidad, minimo, maximo));
         Console.WriteLine($"Se agregaron {cantidad} numeros aleatorios entre {minimo}y {maximo}. Total: {_lista.Cantidad}");
         MostrarTiempo(tiempo);
+    }
+    //Analisis numerico
+    private static void ObtenerPares()
+    {
+        if (!HayElementos()) return;
+
+        MiListaEnlazada pares = new MiListaEnlazada();
+        long tiempo = Cronometro.Medir(() => pares = _lista.ObtenerPares());
+
+        Console.WriteLine($"Numeros pares encontrados: {pares.Cantidad}");
+        MostrarTiempo(tiempo);
+        MostrarLista("Pares", pares);
+    }
+
+    private static void ObtenerPrimos()
+    {
+        if (!HayElementos()) return;
+
+        MiListaEnlazada primos = new MiListaEnlazada();
+        long tiempo = Cronometro.Medir(() => primos = _lista.ObtenerPrimos());
+
+        Console.WriteLine($"Numeros primos encontrados: {primos.Cantidad}");
+        MostrarTiempo(tiempo);
+        MostrarLista("Primos", primos);
     }
 
     //Auxiliares
