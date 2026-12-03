@@ -237,6 +237,58 @@ namespace ListaEnlazada.Logica
             }
             return primos;
         }
+
+        //----Busqueda---
+
+        //busqueda secuencial
+        public int BusquedaSecuencial(int valor)
+        {
+            int posicion = 0;
+            for (Nodo? actual = _inicio; actual != null; actual = actual.Siguiente)
+            {
+                if (actual.Dato == valor)
+                {
+                    return posicion;
+                }
+                posicion++;
+            }
+            return -1;
+        }
+
+        //busqueda secuencia mejorada
+        public int BusquedaSecuencialMejorada(int valor, out int comparaciones)
+        {
+            comparaciones = 0;
+            int posicion = 0;
+            for (Nodo? actual = _inicio; actual != null; actual = actual.Siguiente)
+            {
+                comparaciones++;
+                if (actual.Dato == valor)
+
+                {
+                    return posicion;
+                }
+                posicion++;
+            }
+            return -1;
+        }
+        //Buscar todos
+        public MiListaEnlazada BuscarTodos(int valor)
+        {
+            MiListaEnlazada posiciones = new MiListaEnlazada();
+            int posicion = 0;
+            for (Nodo? actual = _inicio; actual != null; actual = actual.Siguiente)
+            {
+                if (actual.Dato == valor)
+                {
+                    posiciones.Agregar(posicion);
+                }
+                posicion++;
+            }
+            return posiciones;
+        }
+      }
     }
-}
+
+
 

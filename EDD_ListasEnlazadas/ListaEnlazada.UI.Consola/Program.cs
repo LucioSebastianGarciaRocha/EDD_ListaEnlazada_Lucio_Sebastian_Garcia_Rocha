@@ -24,11 +24,14 @@ internal class Program
                 case 1: Agregar(); break;
                 case 2: Insertar(); break;
                 case 3: Eliminar(); break;
-                case 4: Cambiar(); break;  
+                case 4: Cambiar(); break;
                 case 5: MostrarLista("Lista", _lista); break;
                 case 6: LlenarAleatoriamente(); break;
                 case 7: ObtenerPares(); break;
                 case 8: ObtenerPrimos(); break;
+                case 9: BusquedaSecuencial(); break;
+                case 10: BusquedaMejorada(); break;
+                case 11: BuscarTodos(); break;
                 case 15:
                     Console.WriteLine("Hasta luego. ");
                     break;
@@ -61,7 +64,7 @@ internal class Program
 
     }
 
-    //--gestion de datos--
+    //---gestion de datos---
     private static void Agregar()
     {
         if (LeerEntero("Escribe un numero entero: ", out int numero))
@@ -99,7 +102,7 @@ internal class Program
         if (!LeerEntero("Elige una opcion: ", out int tipo)) return;
         if (tipo == 1)
         {
-            if (!LeerEntero($"Posicion (0 a {_lista.Cantidad - 1}):", out int posicion)) return;    
+            if (!LeerEntero($"Posicion (0 a {_lista.Cantidad - 1}):", out int posicion)) return;
             try
             {
                 _lista.Eliminar(posicion);
@@ -148,7 +151,7 @@ internal class Program
         }
 
     }
-        private static void LlenarAleatoriamente()
+    private static void LlenarAleatoriamente()
     {
         if (!LeerEntero("Cuantos numeros agregar: ", out int cantidad)) return;
         if (!LeerEntero("Valor minimo: ", out int minimo)) return;
@@ -164,7 +167,7 @@ internal class Program
         Console.WriteLine($"Se agregaron {cantidad} numeros aleatorios entre {minimo}y {maximo}. Total: {_lista.Cantidad}");
         MostrarTiempo(tiempo);
     }
-    //Analisis numerico
+    //---Analisis numerico---
     private static void ObtenerPares()
     {
         if (!HayElementos()) return;
@@ -188,8 +191,67 @@ internal class Program
         MostrarTiempo(tiempo);
         MostrarLista("Primos", primos);
     }
+    //---Busqueda---
+    private static void BusquedaSecuencial()
+    {
+        if (!HayElementos()) return;
+        if (!LeerEntero("Valor a buscar: ", out int valor)) return;
 
-    //Auxiliares
+        int posicion = -1;
+        long tiempo = Cronometro.Medir(() => posicion = _lista.BusquedaSecuencial(valor));
+
+        if (posicion >= 0)
+        {
+            Console.WriteLine($"El valor {valor} se encontro en la posicion {posicion}.");
+        }
+        else
+        {
+            Console.WriteLine($"El valor {valor} no se encontro en la lista.");
+        }
+        MostrarTiempo(tiempo);
+    }
+
+    private static void BusquedaMejorada()
+    {
+        if (!HayElementos()) return;
+        if (!LeerEntero("Valor a buscar: ", out int valor)) return;
+
+        int posicion = -1;
+        int comparaciones = 0;
+        long tiempo = Cronometro.Medir(() => posicion = _lista.BusquedaSecuencialMejorada(valor, out comparaciones));
+
+        if (posicion >= 0)
+        {
+            Console.WriteLine($"El valor {valor} se encontro en la posicion {posicion}.");
+        }
+        else
+        {
+            Console.WriteLine($"El valor {valor} no se encontro en la lista.");
+        }
+        Console.WriteLine($"Comparaciones realizadas: {comparaciones}");
+        MostrarTiempo(tiempo);
+    }
+
+    private static void BuscarTodos()
+    {
+        if (!HayElementos()) return;
+        if (!LeerEntero("Valor a buscar: ", out int valor)) return;
+
+        MiListaEnlazada posiciones = new MiListaEnlazada();
+        long tiempo = Cronometro.Medir(() => posiciones = _lista.BuscarTodos(valor));
+
+        if (posiciones.EstaVacia)
+        {
+            Console.WriteLine($"El valor {valor} no se encontro en la lista.");
+        }
+        else
+        {
+            Console.WriteLine($"El valor {valor} aparece {posiciones.Cantidad} vez/veces.");
+            MostrarLista("Posiciones", posiciones);
+        }
+        MostrarTiempo(tiempo);
+    }
+    //---Auxiliares---
     private static bool HayElementos()
     {
         if (_lista.EstaVacia)
