@@ -200,6 +200,10 @@ namespace ListaEnlazada.Logica
             {
                 return true;
             }
+            if (EsPar(numero))
+            {
+                return false;
+            }
 
             for (int i = 3; (long)i * i <= numero; i += 2)
             {
@@ -287,8 +291,108 @@ namespace ListaEnlazada.Logica
             }
             return posiciones;
         }
-      }
-    }
 
+        //---Ordenamiento (menos a mayor)
+
+        //Burbuja: compara nodos vecinos;
+
+        public void OrdenamientoBurbuja()
+        {
+            if (_cantidad < 2)
+            {
+                return;
+            }
+            Nodo? limite = null;
+            bool huboCambio;
+            do
+            {
+                huboCambio = false;
+                Nodo actual = _inicio!;
+                while (actual.Siguiente != limite)
+                {
+                    Nodo siguiente = actual.Siguiente!;
+                    if (actual.Dato > siguiente.Dato)
+                    {
+                        Intercambiar(actual, siguiente);
+                        huboCambio = true;
+                    }
+                    actual = siguiente;
+                }
+                limite = actual;
+            } while (huboCambio);
+        }
+
+        //Seleccion: busca el menor y lo coloca al inicio
+        public void OdernamientoSeleccion()
+        {
+            for (Nodo? i = _inicio; i != null && i.Siguiente != null; i =i.Siguiente)
+            {
+                Nodo minimo = i;
+                for (Nodo? j = i.Siguiente; j != null; j =j.Siguiente)
+                {
+                    if (j.Dato < minimo.Dato)
+                    {
+                        minimo = j;
+                    }
+                }
+                if (minimo != i)
+                {
+                    Intercambiar(i, minimo);
+                }
+            }
+        }
+        //Insercion
+        public void OdernamientoIsercion()
+        {
+            if (_cantidad < 2)
+            {
+                return;
+            }
+
+            Nodo? ordenada = null;
+            Nodo? actual = _inicio;
+
+            while (actual != null)
+            {
+                Nodo? siguiente = actual.Siguiente;
+
+                if (ordenada == null || actual.Dato < ordenada.Dato)
+                {
+                    // va al inicio de la lista ordenada
+                    actual.Siguiente = ordenada;
+                    ordenada = actual;
+                }
+                else
+                {
+                    // busca el nodo después del cual debe ir
+                    Nodo posicion = ordenada;
+                    while (posicion.Siguiente != null && posicion.Siguiente.Dato <= actual.Dato)
+                    {
+                        posicion = posicion.Siguiente;
+                    }
+                    actual.Siguiente = posicion.Siguiente;
+                    posicion.Siguiente = actual;
+                }
+                actual = siguiente;
+            }
+
+            _inicio = ordenada;
+
+            // se recalcula el último nodo
+            _fin = _inicio;
+            while (_fin!.Siguiente != null)
+            {
+                _fin = _fin.Siguiente;
+            }
+        }
+        //Intermcabia los datos
+        private void Intercambiar(Nodo a, Nodo b)
+        {
+            int aux = a.Dato;
+            a.Dato = b.Dato;
+            b.Dato = aux;
+        }
+    }
+}
 
 
